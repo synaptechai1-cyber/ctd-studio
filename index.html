@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#F5A623"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CTD Studio"/>
+<meta name="description" content="AI-powered market content generator — CTD Africa Content Studio"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<title>CTD Africa — Content Studio</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --amber:#F5A623;
+  --amber-dark:#C47F0A;
+  --amber-dim:rgba(245,166,35,0.15);
+  --amber-glow:rgba(245,166,35,0.08);
+  --bg:#0f0f0a;
+  --surface:#1a1a12;
+  --surface2:#222218;
+  --surface3:#2a2a1e;
+  --border:rgba(245,166,35,0.12);
+  --border2:rgba(245,166,35,0.28);
+  --text:#f5f0e8;
+  --text2:#a09880;
+  --text3:#5a5448;
+  --green:#4ade80;
+  --red:#f87171;
+  --blue:#60a5fa;
+  --radius:12px;
+  --radius-sm:8px;
+}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--text)}
+
+/* TOPBAR */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background:rgba(15,15,10,0.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px 10px;padding-top:calc(12px + env(safe-area-inset-top,0));
+  display:flex;align-items:center;gap:12px;
+}
+.topbar-logo{width:32px;height:32px;flex-shrink:0}
+.topbar-logo img{width:100%;height:100%;object-fit:contain}
+.topbar-brand{flex:1}
+.brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--text);letter-spacing:-0.3px}
+.brand-name span{color:var(--amber)}
+.brand-sub{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px}
+.topbar-key{display:flex;align-items:center;gap:6px}
+.key-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background 0.3s}
+.key-dot.ok{background:var(--green)}
+.key-input{width:120px;height:30px;padding:0 8px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;font-family:inherit;outline:none}
+.key-input:focus{border-color:var(--amber)}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(15,15,10,0.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.nav-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:10px 4px 8px;cursor:pointer;color:var(--text3);
+  -webkit-tap-highlight-color:transparent;transition:color 0.15s;
+  font-size:10px;font-weight:500;gap:4px;border:none;background:none;
+  font-family:'DM Sans',sans-serif;
+}
+.nav-tab.active{color:var(--amber)}
+.nav-icon{font-size:20px;line-height:1}
+
+/* SCROLL AREA */
+.scroll-area{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-top:calc(58px + env(safe-area-inset-top,0));
+  padding-bottom:calc(72px + env(safe-area-inset-bottom,0));
+}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+
+/* PANELS */
+.panel{display:none}.panel.active{display:block}
+
+/* BIZ SETUP CARD */
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.setup-card h3{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:5px}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);
+  font-size:14px;font-family:'DM Sans',sans-serif;outline:none;
+  transition:border-color 0.2s;-webkit-appearance:none;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber)}
+.field textarea{height:70px;resize:none;line-height:1.6}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5448' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.plat-chips{display:flex;gap:6px;flex-wrap:wrap}
+.p-chip{padding:6px 14px;font-size:12px;font-weight:500;border:1px solid var(--border2);border-radius:999px;cursor:pointer;background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.p-chip.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber)}
+
+/* PROMPT */
+.prompt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.prompt-card textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;resize:none;height:80px;line-height:1.6;outline:none;margin-bottom:10px;transition:border-color 0.2s}
+.prompt-card textarea:focus{border-color:var(--amber)}
+.prompt-card textarea::placeholder{color:var(--text3)}
+.opts-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.opt-sel{height:34px;padding:0 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a5448' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.opt-sel:focus{border-color:var(--amber)}
+.btn-gen{
+  width:100%;height:46px;border:none;border-radius:var(--radius-sm);
+  background:var(--amber);color:#1a1005;
+  font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity 0.15s,transform 0.1s;-webkit-tap-highlight-color:transparent;
+}
+.btn-gen:active{transform:scale(0.97)}
+.btn-gen:disabled{opacity:0.4;cursor:default;transform:none}
+
+/* STATUS */
+.gen-status{display:none;align-items:center;gap:10px;padding:12px 14px;background:var(--amber-glow);border:1px solid rgba(245,166,35,0.2);border-radius:var(--radius-sm);margin-bottom:12px;font-size:13px;color:var(--amber)}
+.spinner{width:16px;height:16px;border:2px solid rgba(245,166,35,0.3);border-top-color:var(--amber);border-radius:50%;animation:spin 0.65s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:12px;display:none}
+
+/* OUTPUT CARDS */
+.out-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.out-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.plat-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:0.4px}
+.ig{background:rgba(225,48,108,0.15);color:#e1306c}
+.fb{background:rgba(24,119,242,0.15);color:#60a5fa}
+.tt{background:rgba(255,255,255,0.08);color:var(--text)}
+.tw{background:rgba(29,155,240,0.15);color:#38bdf8}
+.char-ct{font-size:11px;color:var(--text3)}
+.out-text{font-size:14px;line-height:1.75;color:var(--text);white-space:pre-wrap;margin-bottom:6px}
+.out-tags{font-size:13px;color:var(--blue);line-height:1.6;margin-bottom:10px;word-break:break-word}
+.action-row{display:flex;gap:6px}
+.act-btn{padding:7px 14px;font-size:12px;font-weight:500;border:1px solid var(--border2);border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all 0.15s;flex:1;text-align:center}
+.act-btn:active{background:var(--amber-dim);color:var(--amber);border-color:var(--amber)}
+.act-btn.copied{border-color:var(--green);color:var(--green)}
+
+/* REEL */
+.reel-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.reel-hd{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.reel-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px}
+.reel-dur{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--amber-dim);color:var(--amber)}
+.hook-box{margin:14px 16px;padding:12px 14px;background:var(--amber-glow);border:1px solid rgba(245,166,35,0.2);border-radius:var(--radius-sm)}
+.hook-label{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--amber);font-weight:700;margin-bottom:5px}
+.hook-text{font-size:15px;font-weight:600;color:var(--text)}
+.scene{display:flex;gap:10px;padding:10px 16px;border-top:1px solid var(--border)}
+.scene-num{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0;margin-top:2px}
+.scene-body{flex:1}
+.scene-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);margin-bottom:3px}
+.scene-txt{font-size:14px;color:var(--text);line-height:1.6}
+.scene-note{font-size:12px;color:var(--text3);margin-top:3px;font-style:italic}
+.reel-footer{padding:12px 16px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reel-foot-item .rfl{font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);margin-bottom:4px}
+.reel-foot-item .rfv{font-size:13px;color:var(--text2)}
+.reel-actions{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:6px}
+
+/* EMAIL */
+.email-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.email-hd{padding:14px 16px;border-bottom:1px solid var(--border)}
+.email-subject{font-size:16px;font-weight:600;color:var(--text);margin-bottom:4px}
+.email-pre{font-size:12px;color:var(--text3)}
+.email-body{padding:16px;font-size:14px;line-height:1.85;color:var(--text);white-space:pre-wrap}
+.email-cta-wrap{padding:0 16px 16px}
+.email-cta{display:inline-block;background:var(--amber);color:#1a1005;padding:11px 24px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;text-decoration:none}
+.email-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:6px}
+
+/* POSTER */
+.poster-svg-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;text-align:center;margin-bottom:10px}
+.poster-svg-wrap svg{max-width:100%;max-height:420px;border-radius:8px}
+.poster-controls{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.poster-controls h4{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);margin-bottom:12px;font-weight:600}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.color-grid label{font-size:12px;color:var(--text2);display:block;margin-bottom:4px}
+.color-grid input[type=color]{width:100%;height:38px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);padding:3px 6px;cursor:pointer}
+.theme-row{display:flex;gap:8px;margin-bottom:12px}
+.swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color 0.15s;flex-shrink:0}
+.swatch.on,.swatch:hover{border-color:var(--text)}
+.ratio-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ratio-pill{padding:5px 12px;font-size:12px;border:1px solid var(--border2);border-radius:999px;cursor:pointer;color:var(--text2);background:transparent;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;transition:all 0.15s}
+.ratio-pill.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber)}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+.cal-btn{padding:7px 16px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cal-btn:active{background:var(--surface2)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:16px}
+.cal-dh{text-align:center;font-size:10px;color:var(--text3);font-weight:600;padding:5px 0;text-transform:uppercase}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:6px;min-height:60px;padding:6px;cursor:pointer}
+.cal-day.today{border-color:var(--amber)}
+.cal-day.other{opacity:0.3}
+.day-n{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:3px}
+.cal-day.today .day-n{color:var(--amber)}
+.cal-post{font-size:9px;padding:2px 4px;border-radius:3px;margin-bottom:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.c-ig{background:rgba(225,48,108,0.2);color:#e1306c}
+.c-fb{background:rgba(24,119,242,0.2);color:#60a5fa}
+.c-tt{background:rgba(255,255,255,0.1);color:var(--text)}
+.c-tw{background:rgba(56,189,248,0.2);color:#38bdf8}
+.sched-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.sched-del{padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:transparent;color:var(--text3);font-size:11px;cursor:pointer;flex-shrink:0}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 16px;color:var(--text3)}
+.empty-icon{font-size:40px;margin-bottom:10px}
+.empty p{font-size:14px;line-height:1.7;max-width:260px;margin:0 auto}
+
+/* BUFFER */
+.buffer-btn{width:100%;height:44px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:transparent;color:var(--text2);font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent;transition:all 0.15s;margin-top:8px}
+.buffer-btn:active{background:var(--amber-glow);color:var(--amber);border-color:var(--amber)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo"><img src="/icons/icon-192.png" alt="CTD Africa"/></div>
+  <div class="topbar-brand">
+    <div class="brand-name">CTD<span>.</span>africa</div>
+    <div class="brand-sub">Content Studio</div>
+  </div>
+  <div class="topbar-key">
+    <div class="key-dot" id="key-dot"></div>
+    <input class="key-input" id="api-key" type="password" placeholder="sk-ant-…" oninput="onKeyInput()"/>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area">
+<div class="wrap">
+
+  <!-- STATUS -->
+  <div class="gen-status" id="gen-status"><div class="spinner"></div><span id="gen-msg">Generating…</span></div>
+  <div class="error-box" id="error-box"></div>
+
+  <!-- ===== SETUP PANEL ===== -->
+  <div class="panel active" id="panel-setup">
+    <div class="setup-card">
+      <h3>⚙️ Business profile</h3>
+      <div class="field"><label>Business name</label><input id="biz-name" type="text" placeholder="e.g. Sunrise Dental Nairobi"/></div>
+      <div class="field"><label>Industry</label>
+        <select id="biz-type">
+          <option value="restaurant">Restaurant / Cafe</option>
+          <option value="retail">Retail Shop</option>
+          <option value="health">Health & Beauty</option>
+          <option value="auto">Auto Services</option>
+          <option value="fitness">Fitness / Gym</option>
+          <option value="realestate">Real Estate</option>
+          <option value="finance">Finance / Legal</option>
+          <option value="tech">Tech / SaaS</option>
+          <option value="hospitality">Hotel / Hospitality</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Brand voice</label>
+        <select id="biz-voice">
+          <option value="professional">Professional & trustworthy</option>
+          <option value="friendly">Friendly & warm</option>
+          <option value="bold">Bold & energetic</option>
+          <option value="luxury">Luxury & premium</option>
+          <option value="playful">Playful & fun</option>
+          <option value="educational">Educational & informative</option>
+        </select>
+      </div>
+      <div class="field"><label>What makes you unique?</label><textarea id="biz-value" placeholder="e.g. Family-owned, 20 years experience, organic ingredients, same-day service…"></textarea></div>
+    </div>
+    <div class="setup-card">
+      <h3>📱 Active platforms</h3>
+      <div class="plat-chips">
+        <button class="p-chip on" data-p="instagram" onclick="this.classList.toggle('on')">Instagram</button>
+        <button class="p-chip on" data-p="facebook" onclick="this.classList.toggle('on')">Facebook</button>
+        <button class="p-chip on" data-p="tiktok" onclick="this.classList.toggle('on')">TikTok</button>
+        <button class="p-chip on" data-p="twitter" onclick="this.classList.toggle('on')">X / Twitter</button>
+      </div>
+    </div>
+    <div class="setup-card">
+      <h3>🔑 API key</h3>
+      <div class="field"><label>Anthropic API key</label><input id="api-key-setup" type="password" placeholder="sk-ant-api03-…" oninput="syncKey(this.value)"/></div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6">Your key is stored only in this browser session. Get yours at <span style="color:var(--amber)">console.anthropic.com</span></div>
+    </div>
+    <a href="https://buffer.com/app" target="_blank" rel="noopener" style="text-decoration:none">
+      <button class="buffer-btn">🔗 Open Buffer — schedule &amp; post</button>
+    </a>
+  </div>
+
+  <!-- ===== POSTER PANEL ===== -->
+  <div class="panel" id="panel-poster">
+    <div class="prompt-card">
+      <textarea id="poster-prompt" placeholder="Describe your poster… e.g. 'Ramadan special 20% off, warm festive mood'"></textarea>
+      <div class="opts-row">
+        <select class="opt-sel" id="poster-style">
+          <option value="bold">Bold & graphic</option>
+          <option value="minimal">Clean minimal</option>
+          <option value="luxury">Luxury dark</option>
+          <option value="playful">Playful & bright</option>
+          <option value="retro">Retro / vintage</option>
+        </select>
+        <select class="opt-sel" id="poster-ratio" onchange="updateRatio(this.value)">
+          <option value="square">Square 1:1</option>
+          <option value="portrait">Portrait 4:5</option>
+          <option value="story">Story 9:16</option>
+          <option value="landscape">Landscape 16:9</option>
+        </select>
+      </div>
+      <button class="btn-gen" onclick="generatePoster()">✦ Generate Poster</button>
+    </div>
+    <div id="poster-output">
+      <div class="empty"><div class="empty-icon">🎨</div><p>Your poster will appear here after generation.</p></div>
+    </div>
+    <div id="poster-controls-wrap" style="display:none">
+      <div class="poster-controls">
+        <h4>Customise</h4>
+        <div class="field"><label>Headline override</label><input type="text" id="p-headline" placeholder="Leave blank for AI headline" oninput="rebuildPoster()"/></div>
+        <div class="field"><label>Subtext override</label><input type="text" id="p-sub" placeholder="Tagline or offer detail" oninput="rebuildPoster()"/></div>
+        <div class="color-grid">
+          <div><label>Accent</label><input type="color" id="p-accent" value="#F5A623" onchange="rebuildPoster()"/></div>
+          <div><label>Background</label><input type="color" id="p-bg" value="#0f0f0a" onchange="rebuildPoster()"/></div>
+        </div>
+        <div class="theme-row">
+          <div class="swatch on" style="background:#F5A623" onclick="setTheme('#F5A623','#0f0f0a',this)"></div>
+          <div class="swatch" style="background:#4ade80" onclick="setTheme('#4ade80','#0a1a10',this)"></div>
+          <div class="swatch" style="background:#60a5fa" onclick="setTheme('#60a5fa','#0a1020',this)"></div>
+          <div class="swatch" style="background:#f87171" onclick="setTheme('#f87171','#1a0a0a',this)"></div>
+          <div class="swatch" style="background:#d964f5" onclick="setTheme('#d964f5','#180a24',this)"></div>
+          <div class="swatch" style="background:#f5f0e8" onclick="setTheme('#1a1a12','#f5f0e8',this)"></div>
+        </div>
+        <button class="btn-gen" onclick="downloadSVG()">⬇ Download SVG</button>
+        <a href="https://buffer.com/app" target="_blank" rel="noopener" style="text-decoration:none">
+          <button class="buffer-btn">🔗 Queue in Buffer</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CAPTIONS PANEL ===== -->
+  <div class="panel" id="panel-captions">
+    <div class="prompt-card">
+      <textarea id="caption-prompt" placeholder="Post topic… e.g. 'Grand re-opening Saturday, 20% off, live music'"></textarea>
+      <div class="opts-row">
+        <select class="opt-sel" id="cap-tone">
+          <option value="engaging">Engaging</option>
+          <option value="promotional">Promotional</option>
+          <option value="educational">Educational</option>
+          <option value="storytelling">Storytelling</option>
+          <option value="humorous">Humorous</option>
+        </select>
+      </div>
+      <button class="btn-gen" onclick="generateCaptions()">✦ Generate Captions</button>
+    </div>
+    <div id="captions-output">
+      <div class="empty"><div class="empty-icon">✍️</div><p>Get platform-optimised captions for all your active social channels at once.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== REELS PANEL ===== -->
+  <div class="panel" id="panel-reels">
+    <div class="prompt-card">
+      <textarea id="reel-prompt" placeholder="Reel concept… e.g. '30-sec behind the scenes making our jollof rice'"></textarea>
+      <div class="opts-row">
+        <select class="opt-sel" id="reel-dur">
+          <option value="15">15 sec</option>
+          <option value="30" selected>30 sec</option>
+          <option value="60">60 sec</option>
+          <option value="90">90 sec</option>
+        </select>
+        <select class="opt-sel" id="reel-style">
+          <option value="behindscenes">Behind the scenes</option>
+          <option value="educational">Tips / educational</option>
+          <option value="promotion">Promotion / offer</option>
+          <option value="story">Brand story</option>
+          <option value="trending">Trending style</option>
+        </select>
+      </div>
+      <button class="btn-gen" onclick="generateReel()">✦ Generate Script</button>
+    </div>
+    <div id="reels-output">
+      <div class="empty"><div class="empty-icon">🎬</div><p>Get a full scene-by-scene reel script with hook, visuals, audio vibe and caption.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== EMAIL PANEL ===== -->
+  <div class="panel" id="panel-email">
+    <div class="prompt-card">
+      <textarea id="email-prompt" placeholder="Email topic… e.g. 'Monthly newsletter, feature new loyalty program, 15% discount code LOYAL15'"></textarea>
+      <div class="opts-row">
+        <select class="opt-sel" id="email-type">
+          <option value="newsletter">Newsletter</option>
+          <option value="promo">Promotional offer</option>
+          <option value="welcome">Welcome email</option>
+          <option value="followup">Follow-up</option>
+          <option value="announcement">Announcement</option>
+        </select>
+        <select class="opt-sel" id="email-len">
+          <option value="short">Short</option>
+          <option value="medium" selected>Medium</option>
+          <option value="long">Long</option>
+        </select>
+      </div>
+      <button class="btn-gen" onclick="generateEmail()">✦ Generate Email</button>
+    </div>
+    <div id="email-output">
+      <div class="empty"><div class="empty-icon">✉️</div><p>Generate a complete email with subject line, body and CTA — ready for Mailchimp or any ESP.</p></div>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR PANEL ===== -->
+  <div class="panel" id="panel-calendar">
+    <div class="cal-nav">
+      <button class="cal-btn" onclick="changeMonth(-1)">← Prev</button>
+      <div class="cal-title" id="cal-title"></div>
+      <button class="cal-btn" onclick="changeMonth(1)">Next →</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div style="margin-bottom:10px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:10px;color:var(--text)">Scheduled posts</div>
+      <div id="cal-list"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-tab" data-panel="setup" onclick="switchTab(this)"><div class="nav-icon">⚙️</div>Setup</button>
+  <button class="nav-tab active" data-panel="poster" onclick="switchTab(this)"><div class="nav-icon">🎨</div>Poster</button>
+  <button class="nav-tab" data-panel="captions" onclick="switchTab(this)"><div class="nav-icon">✍️</div>Captions</button>
+  <button class="nav-tab" data-panel="reels" onclick="switchTab(this)"><div class="nav-icon">🎬</div>Reels</button>
+  <button class="nav-tab" data-panel="email" onclick="switchTab(this)"><div class="nav-icon">✉️</div>Email</button>
+  <button class="nav-tab" data-panel="calendar" onclick="switchTab(this)"><div class="nav-icon">📅</div>Calendar</button>
+</nav>
+
+<script>
+// ── STATE
+const S={poster:null,posterData:{},captions:[],reels:[],emails:[],calPosts:JSON.parse(localStorage.getItem('ctd_cal')||'[]'),calMonth:new Date()};
+const RATIOS={square:[800,800],portrait:[800,1000],story:[450,800],landscape:[800,450]};
+let curRatio=[800,800];
+
+// ── UTILS
+function getBiz(){return{name:document.getElementById('biz-name').value.trim()||'our business',type:document.getElementById('biz-type').value,voice:document.getElementById('biz-voice').value,value:document.getElementById('biz-value').value.trim()||''}}
+function getKey(){return document.getElementById('api-key').value.trim()||document.getElementById('api-key-setup').value.trim()}
+function getPlats(){return[...document.querySelectorAll('.p-chip.on')].map(c=>c.dataset.p)}
+function syncKey(v){document.getElementById('api-key').value=v;document.getElementById('api-key-setup').value=v;updateKeyDot()}
+function onKeyInput(){syncKey(document.getElementById('api-key').value)}
+function updateKeyDot(){const k=getKey();document.getElementById('key-dot').className='key-dot'+(k.startsWith('sk-ant-')?' ok':'')}
+function showStatus(m){const e=document.getElementById('gen-status');document.getElementById('gen-msg').textContent=m;e.style.display=m?'flex':'none'}
+function showError(m){const e=document.getElementById('error-box');e.textContent=m?'⚠ '+m:'';e.style.display=m?'block':'none'}
+function switchTab(el){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('panel-'+el.dataset.panel).classList.add('active');if(el.dataset.panel==='calendar')renderCalendar()}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ── API
+async function callClaude(sys,usr){
+  const key=getKey();
+  if(!key)throw new Error('No API key — add it in the Setup tab or the top bar.');
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:sys,messages:[{role:'user',content:usr}]})});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`API error ${r.status}`)}
+  const d=await r.json();return d.content.map(b=>b.text||'').join('');
+}
+
+// ── POSTER
+function updateRatio(v){curRatio=RATIOS[v]||[800,800];if(S.posterData.headline)rebuildPoster()}
+function isDark(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return(r*299+g*587+b*114)/1000<128}
+function shiftCol(hex,a){let r=parseInt(hex.slice(1,3),16)+a,g=parseInt(hex.slice(3,5),16)+a,b=parseInt(hex.slice(5,7),16)+a;return'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,x)).toString(16).padStart(2,'0')).join('')}
+function escSvg(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+async function generatePoster(){
+  const prompt=document.getElementById('poster-prompt').value.trim();
+  if(!prompt){showError('Enter a poster description.');return}
+  showError('');showStatus('Generating poster copy…');
+  const biz=getBiz(),style=document.getElementById('poster-style').value;
+  try{
+    const raw=await callClaude('You are a graphic design copywriter. Return ONLY valid JSON, no markdown. Schema: {"headline":"string max 6 words","subheadline":"string max 12 words","cta":"string max 4 words","tagline":"string optional","emojiAccent":"string 1-2 emojis"}',
+      `Business: ${biz.name} (${biz.type}). Voice: ${biz.voice}. USP: ${biz.value}. Brief: ${prompt}. Style: ${style}. Generate punchy poster copy.`);
+    S.posterData=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    rebuildPoster();
+    document.getElementById('poster-controls-wrap').style.display='block';
+  }catch(e){showError('Failed: '+e.message)}
+  finally{showStatus('')}
+}
+
+function rebuildPoster(){
+  const d=S.posterData;if(!d.headline)return;
+  const headline=document.getElementById('p-headline').value||d.headline;
+  const sub=document.getElementById('p-sub').value||d.subheadline;
+  const accent=document.getElementById('p-accent').value;
+  const bg=document.getElementById('p-bg').value;
+  const biz=getBiz();
+  const[w,h]=curRatio;
+  const dark=isDark(bg);
+  const tc=dark?'#f5f0e8':'#1a1a12';
+  const tc2=dark?'rgba(245,240,232,0.6)':'rgba(26,26,18,0.55)';
+  const svg=buildSVG(w,h,bg,accent,tc,tc2,headline,sub,d.cta||'Learn More',d.tagline||'',biz.name,d.emojiAccent||'');
+  document.getElementById('poster-output').innerHTML=`<div class="poster-svg-wrap">${svg}</div>`;
+  S.poster=svg;
+}
+
+function buildSVG(w,h,bg,accent,tc,tc2,headline,sub,cta,tagline,bizName,emoji){
+  const pad=Math.round(w*0.08);
+  const fs=h>w?Math.round(w*0.1):Math.round(w*0.085);
+  const subFs=Math.round(fs*0.36);
+  const ctaFs=Math.round(fs*0.28);
+  const nameFs=Math.round(fs*0.22);
+  const words=headline.toUpperCase().split(' ');
+  const half=Math.ceil(words.length/2);
+  const l1=words.slice(0,half).join(' '),l2=words.slice(half).join(' ');
+  const lh=fs*1.1;
+  const headY=h*0.4;
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" style="border-radius:8px">
+<rect width="${w}" height="${h}" fill="${bg}"/>
+<rect x="${pad}" y="${pad}" width="${w-pad*2}" height="${h-pad*2}" fill="none" stroke="${accent}" stroke-width="1.5" rx="4" opacity="0.35"/>
+<rect x="0" y="${h*0.55}" width="${w}" height="${h*0.45}" fill="${accent}" opacity="0.06"/>
+<rect x="${pad}" y="${h*0.13}" width="${w*0.06}" height="3" fill="${accent}" rx="1.5"/>
+<text x="${pad+w*0.09}" y="${h*0.14}" font-family="Arial,sans-serif" font-size="${nameFs}px" fill="${tc2}" letter-spacing="3">${escSvg(bizName.toUpperCase())}</text>
+<text x="${pad}" y="${headY}" font-family="Georgia,serif" font-size="${fs}px" fill="${tc}" font-weight="bold" letter-spacing="-1">${escSvg(l1)}</text>
+${l2?`<text x="${pad}" y="${headY+lh}" font-family="Georgia,serif" font-size="${fs}px" fill="${accent}" font-weight="bold" letter-spacing="-1">${escSvg(l2)}</text>`:''}
+<text x="${pad}" y="${headY+lh*(l2?1.95:1.35)}" font-family="Arial,sans-serif" font-size="${subFs}px" fill="${tc2}">${escSvg(sub)}</text>
+${tagline?`<text x="${pad}" y="${headY+lh*(l2?2.5:1.9)}" font-family="Arial,sans-serif" font-size="${Math.round(subFs*0.8)}px" fill="${tc2}" opacity="0.65">${escSvg(tagline)}</text>`:''}
+<rect x="${pad}" y="${h*0.79}" width="${Math.round(w*0.42)}" height="${Math.round(h*0.08)}" fill="${accent}" rx="4"/>
+<text x="${pad+w*0.21}" y="${h*0.79+h*0.052}" font-family="Arial,sans-serif" font-size="${ctaFs}px" fill="${isDark(accent)?'#fff':'#111'}" font-weight="bold" text-anchor="middle" letter-spacing="1">${escSvg(cta.toUpperCase())}</text>
+${emoji?`<text x="${w-pad}" y="${h*0.84}" font-size="${Math.round(fs*0.55)}px" text-anchor="end">${emoji}</text>`:''}
+<line x1="${pad}" y1="${h-pad*1.7}" x2="${w-pad}" y2="${h-pad*1.7}" stroke="${tc2}" stroke-width="0.5" opacity="0.25"/>
+<text x="${pad}" y="${h-pad}" font-family="Arial,sans-serif" font-size="${nameFs}px" fill="${tc2}" opacity="0.45">${escSvg(bizName)}</text>
+</svg>`;
+}
+
+function setTheme(accent,bg,el){document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));el.classList.add('on');document.getElementById('p-accent').value=accent;document.getElementById('p-bg').value=bg;rebuildPoster()}
+function downloadSVG(){if(!S.poster)return;const a=document.createElement('a');a.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(S.poster);a.download=(document.getElementById('biz-name').value||'ctd-africa-poster')+'.svg';a.click()}
+
+// ── CAPTIONS
+const PLIM={instagram:2200,facebook:63206,tiktok:2200,twitter:280};
+const PTAGS={instagram:'10-15 hashtags',facebook:'3-5 hashtags',tiktok:'5-8 hashtags',twitter:'2-3 hashtags'};
+const PCLASS={instagram:'ig',facebook:'fb',tiktok:'tt',twitter:'tw'};
+const PLABEL={instagram:'Instagram',facebook:'Facebook',tiktok:'TikTok',twitter:'X / Twitter'};
+
+async function generateCaptions(){
+  const prompt=document.getElementById('caption-prompt').value.trim();
+  if(!prompt){showError('Enter a post topic.');return}
+  showError('');showStatus('Writing captions for all platforms…');
+  const biz=getBiz(),tone=document.getElementById('cap-tone').value,plats=getPlats();
+  if(!plats.length){showError('Enable at least one platform in Setup.');showStatus('');return}
+  const guide=plats.map(p=>`${p}: max ${PLIM[p]} chars, ${PTAGS[p]}`).join('; ');
+  try{
+    const raw=await callClaude('You are a social media copywriter. Return ONLY a valid JSON array. Each item: {"platform":"string","caption":"string","hashtags":"string","charCount":number}. No markdown.',
+      `Business: ${biz.name} (${biz.type}). Voice: ${biz.voice}. USP: ${biz.value}. Topic: ${prompt}. Tone: ${tone}. Generate one caption per platform. Platforms: ${guide}. Each must be distinct and platform-native.`);
+    S.captions=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    renderCaptions();
+  }catch(e){showError('Failed: '+e.message)}
+  finally{showStatus('')}
+}
+
+function renderCaptions(){
+  const out=document.getElementById('captions-output');
+  if(!S.captions.length){out.innerHTML='<div class="empty"><div class="empty-icon">✍️</div><p>No captions generated.</p></div>';return}
+  out.innerHTML=S.captions.map((c,i)=>`
+    <div class="out-card">
+      <div class="out-card-header"><span class="plat-badge ${PCLASS[c.platform]||'ig'}">${PLABEL[c.platform]||c.platform}</span><span class="char-ct">${c.caption.length} chars</span></div>
+      <div class="out-text">${esc(c.caption)}</div>
+      <div class="out-tags">${esc(c.hashtags)}</div>
+      <div class="action-row">
+        <button class="act-btn" onclick="copyCaption(this,${i})">📋 Copy</button>
+        <button class="act-btn" onclick="bufCap(${i})">🔗 Buffer</button>
+        <button class="act-btn" onclick="schedCap(${i})">📅 Schedule</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyCaption(btn,i){const c=S.captions[i];navigator.clipboard.writeText(c.caption+'\n\n'+c.hashtags).then(()=>{btn.classList.add('copied');btn.textContent='✓ Copied';setTimeout(()=>{btn.classList.remove('copied');btn.textContent='📋 Copy'},2000)})}
+function bufCap(i){const c=S.captions[i];window.open(`https://buffer.com/add?text=${encodeURIComponent(c.caption+'\n\n'+c.hashtags)}`,'_blank')}
+function schedCap(i){const c=S.captions[i];const date=prompt('Schedule date (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(!date)return;S.calPosts.push({type:'caption',platform:c.platform,text:c.caption.slice(0,50)+'…',date});localStorage.setItem('ctd_cal',JSON.stringify(S.calPosts));alert('Saved to calendar!')}
+
+// ── REELS
+async function generateReel(){
+  const prompt=document.getElementById('reel-prompt').value.trim();
+  if(!prompt){showError('Describe the reel concept.');return}
+  showError('');showStatus('Writing reel script…');
+  const biz=getBiz(),dur=document.getElementById('reel-dur').value,style=document.getElementById('reel-style').value;
+  try{
+    const raw=await callClaude('You are a viral short-form video script writer. Return ONLY valid JSON. Schema: {"title":"string","duration":"string","hook":"string","scenes":[{"num":number,"label":"string","script":"string","visualNote":"string","duration":"string"}],"caption":"string","audioSuggestion":"string","cta":"string"}. No markdown.',
+      `Business: ${biz.name} (${biz.type}). Voice: ${biz.voice}. Concept: ${prompt}. Duration: ${dur} seconds. Style: ${style}. Write a complete scene-by-scene script. Hook must stop the scroll. 4-6 scenes.`);
+    const reel=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    S.reels=[reel];renderReel(reel);
+  }catch(e){showError('Failed: '+e.message)}
+  finally{showStatus('')}
+}
+
+function renderReel(r){
+  document.getElementById('reels-output').innerHTML=`
+    <div class="reel-wrap">
+      <div class="reel-hd"><div class="reel-title">${esc(r.title)}</div><div class="reel-dur">⏱ ${esc(r.duration)}</div></div>
+      <div class="hook-box"><div class="hook-label">🎯 Hook — 0 to 3 sec</div><div class="hook-text">${esc(r.hook)}</div></div>
+      ${r.scenes.map(s=>`<div class="scene"><div class="scene-num">${s.num}</div><div class="scene-body"><div class="scene-lbl">${esc(s.label)} · ${esc(s.duration)}</div><div class="scene-txt">${esc(s.script)}</div><div class="scene-note">📸 ${esc(s.visualNote)}</div></div></div>`).join('')}
+      <div class="reel-footer"><div class="reel-foot-item"><div class="rfl">🎵 Audio vibe</div><div class="rfv">${esc(r.audioSuggestion)}</div></div><div class="reel-foot-item"><div class="rfl">📢 CTA</div><div class="rfv">${esc(r.cta)}</div></div></div>
+      <div style="padding:10px 16px;border-top:1px solid var(--border);background:var(--surface2);font-size:13px;color:var(--text2)"><strong style="color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.5px">Caption: </strong>${esc(r.caption)}</div>
+      <div class="reel-actions">
+        <button class="act-btn" onclick="copyReel()">📋 Copy script</button>
+        <button class="act-btn" onclick="window.open('https://buffer.com/app','_blank')">🔗 Buffer</button>
+        <button class="act-btn" onclick="schedReel()">📅 Schedule</button>
+      </div>
+    </div>`;
+}
+
+function copyReel(){const r=S.reels[0];if(!r)return;const txt=`HOOK: ${r.hook}\n\n`+r.scenes.map(s=>`SCENE ${s.num} (${s.label} · ${s.duration})\n${s.script}\n[Visual: ${s.visualNote}]`).join('\n\n')+`\n\nCAPTION: ${r.caption}\nCTA: ${r.cta}`;navigator.clipboard.writeText(txt).then(()=>alert('Script copied!'))}
+function schedReel(){const r=S.reels[0];if(!r)return;const date=prompt('Schedule date (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(!date)return;S.calPosts.push({type:'reel',platform:'instagram',text:r.title,date});localStorage.setItem('ctd_cal',JSON.stringify(S.calPosts));alert('Saved!')}
+
+// ── EMAIL
+async function generateEmail(){
+  const prompt=document.getElementById('email-prompt').value.trim();
+  if(!prompt){showError('Describe the email topic.');return}
+  showError('');showStatus('Writing email…');
+  const biz=getBiz(),type=document.getElementById('email-type').value,len=document.getElementById('email-len').value;
+  const wc={short:150,medium:300,long:500}[len];
+  try{
+    const raw=await callClaude('You are an expert email marketer. Return ONLY valid JSON. Schema: {"subjectLine":"string","preheader":"string","greeting":"string","body":"string","cta":"string","ctaUrl":"string","signoff":"string"}. No markdown.',
+      `Business: ${biz.name} (${biz.type}). Voice: ${biz.voice}. USP: ${biz.value}. Topic: ${prompt}. Type: ${type}. ~${wc} words body.`);
+    const email=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    S.emails=[email];renderEmail(email);
+  }catch(e){showError('Failed: '+e.message)}
+  finally{showStatus('')}
+}
+
+function renderEmail(e){
+  document.getElementById('email-output').innerHTML=`
+    <div class="email-wrap">
+      <div class="email-hd"><div class="email-subject">${esc(e.subjectLine)}</div><div class="email-pre">${esc(e.preheader)}</div></div>
+      <div class="email-body"><strong style="font-weight:600">${esc(e.greeting)}</strong>\n\n${esc(e.body)}</div>
+      <div class="email-cta-wrap"><a class="email-cta" href="${esc(e.ctaUrl)}">${esc(e.cta)}</a></div>
+      <div class="email-body" style="padding-top:0">${esc(e.signoff)}</div>
+      <div class="email-foot">
+        <button class="act-btn" onclick="copyEmail()">📋 Copy</button>
+        <button class="act-btn" onclick="copyEmailHTML()">🗒 HTML</button>
+      </div>
+    </div>`;
+}
+
+function copyEmail(){const e=S.emails[0];if(!e)return;navigator.clipboard.writeText(`Subject: ${e.subjectLine}\nPreview: ${e.preheader}\n\n${e.greeting}\n\n${e.body}\n\n[CTA: ${e.cta}]\n\n${e.signoff}`).then(()=>alert('Copied!'))}
+function copyEmailHTML(){const e=S.emails[0];if(!e)return;const h=`<h2>${e.subjectLine}</h2><p>${e.greeting}</p><p>${e.body.replace(/\n/g,'<br/>')}</p><a href="${e.ctaUrl}" style="background:#F5A623;color:#1a1005;padding:11px 24px;text-decoration:none;border-radius:8px;display:inline-block;font-weight:700">${e.cta}</a><p>${e.signoff}</p>`;navigator.clipboard.writeText(h).then(()=>alert('HTML copied!'))}
+
+// ── CALENDAR
+function changeMonth(d){S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+d,1);renderCalendar()}
+function renderCalendar(){
+  const m=S.calMonth;
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-title').textContent=`${MONTHS[m.getMonth()]} ${m.getFullYear()}`;
+  const firstDay=new Date(m.getFullYear(),m.getMonth(),1).getDay();
+  const daysInMonth=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const daysInPrev=new Date(m.getFullYear(),m.getMonth(),0).getDate();
+  const today=new Date();
+  const DAYS=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let html=DAYS.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  for(let i=0;i<firstDay;i++){const day=daysInPrev-firstDay+i+1;html+=`<div class="cal-day other"><div class="day-n">${day}</div></div>`}
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday=d===today.getDate()&&m.getMonth()===today.getMonth()&&m.getFullYear()===today.getFullYear();
+    const posts=S.calPosts.filter(p=>p.date===ds);
+    html+=`<div class="cal-day${isToday?' today':''}"><div class="day-n">${d}</div>${posts.map(p=>`<div class="cal-post c-${p.platform||'ig'}">${esc((p.text||'').slice(0,12))}</div>`).join('')}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+  const list=document.getElementById('cal-list');
+  const up=[...S.calPosts].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!up.length){list.innerHTML='<div style="color:var(--text3);font-size:14px;padding:10px 0">No posts scheduled yet. Generate content and tap Schedule.</div>';return}
+  list.innerHTML=up.map((p,i)=>`<div class="sched-item"><span class="plat-badge ${PCLASS[p.platform]||'ig'}">${PLABEL[p.platform]||p.platform}</span><span style="flex:1;font-size:13px;color:var(--text2)">${esc(p.text)}</span><span style="font-size:11px;color:var(--text3)">${p.date}</span><button class="sched-del" onclick="delPost(${i})">✕</button></div>`).join('');
+}
+
+function delPost(i){S.calPosts.splice(i,1);localStorage.setItem('ctd_cal',JSON.stringify(S.calPosts));renderCalendar()}
+
+// ── INIT
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+// Switch to poster tab by default on load
+document.querySelector('[data-panel="poster"]').click();
+</script>
+</body>
+</html>
